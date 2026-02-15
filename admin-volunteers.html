@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Volunteers - Saylani Mass IT Hub</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+    
+    <style>
+        .volunteer-card {
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+        .volunteer-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        .volunteer-card.status-pending {
+            border-left-color: #ffc107;
+        }
+        .volunteer-card.status-approved {
+            border-left-color: #28a745;
+        }
+        .volunteer-card.status-rejected {
+            border-left-color: #dc3545;
+        }
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .filter-btn {
+            border: 1px solid #dee2e6;
+            margin: 0 5px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: white;
+            color: #6c757d;
+            transition: all 0.3s;
+        }
+        .filter-btn.active {
+            background: var(--saylani-green);
+            color: white;
+            border-color: var(--saylani-green);
+        }
+        .filter-btn:hover {
+            background: var(--saylani-light-green);
+        }
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .stat-card .icon {
+            width: 50px;
+            height: 50px;
+            line-height: 50px;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            font-size: 20px;
+        }
+        .skill-tag {
+            display: inline-block;
+            padding: 3px 10px;
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-radius: 15px;
+            font-size: 11px;
+            margin: 2px;
+        }
+        .event-badge {
+            background: #e3f2fd;
+            color: #0057a8;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark" style="background-color: #0057a8;">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand d-flex align-items-center" href="admin-dashboard.html">
+                <img src="saylani-logo.png" alt="Saylani" height="40" class="me-2">
+                <span class="fw-bold">Saylani Mass IT Hub - Admin</span>
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="admin-dashboard.html">
+                            <i class="fas fa-home me-1"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="admin-lost-found.html">
+                            <i class="fas fa-search me-1"></i> Lost & Found
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="admin-complaints.html">
+                            <i class="fas fa-exclamation-triangle me-1"></i> Complaints
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="admin-volunteers.html">
+                            <i class="fas fa-users me-1"></i> Volunteers
+                        </a>
+                    </li>
+                </ul>
+                
+                <div class="d-flex align-items-center ms-lg-3 mt-3 mt-lg-0">
+                    <div class="dropdown">
+                        <button class="btn btn-light dropdown-toggle" type="button" id="userDropdown" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle me-2"></i>
+                            <span id="adminName">Loading...</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#" onclick="logout()">
+                                <i class="fas fa-sign-out-alt me-2"></i> Logout
+                            </a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container-fluid py-4">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-lg-2 mb-4 mb-lg-0">
+                <div class="card">
+                    <div class="card-body p-0">
+                        <div class="list-group list-group-flush">
+                            <a href="admin-dashboard.html" class="list-group-item list-group-item-action">
+                                <i class="fas fa-home me-2" style="color: #66b032;"></i> Dashboard
+                            </a>
+                            <a href="admin-lost-found.html" class="list-group-item list-group-item-action">
+                                <i class="fas fa-search me-2" style="color: #66b032;"></i> Lost & Found
+                            </a>
+                            <a href="admin-complaints.html" class="list-group-item list-group-item-action">
+                                <i class="fas fa-exclamation-triangle me-2" style="color: #66b032;"></i> Complaints
+                            </a>
+                            <a href="admin-volunteers.html" class="list-group-item list-group-item-action active" style="background-color: #66b032; border-color: #66b032;">
+                                <i class="fas fa-users me-2"></i> Volunteers
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Stats -->
+                <div class="card mt-4">
+                    <div class="card-header" style="background-color: #0057a8; color: white;">
+                        <h6 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Volunteer Stats</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="stat-card mb-3">
+                            <div class="icon" style="background: #fff3cd; color: #856404;">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <h5 id="pendingCount">0</h5>
+                            <small class="text-muted">Pending</small>
+                        </div>
+                        
+                        <div class="stat-card mb-3">
+                            <div class="icon" style="background: #d4edda; color: #155724;">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <h5 id="approvedCount">0</h5>
+                            <small class="text-muted">Approved</small>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="icon" style="background: #f8d7da; color: #721c24;">
+                                <i class="fas fa-times-circle"></i>
+                            </div>
+                            <h5 id="rejectedCount">0</h5>
+                            <small class="text-muted">Rejected</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Upcoming Events -->
+                <div class="card mt-4">
+                    <div class="card-header" style="background-color: #66b032; color: white;">
+                        <h6 class="mb-0"><i class="fas fa-calendar-alt me-2"></i>Upcoming Events</h6>
+                    </div>
+                    <div class="card-body" id="eventsList">
+                        <div class="text-center py-3">
+                            <div class="spinner-border spinner-border-sm text-success"></div>
+                            <p class="small mt-2">Loading events...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Main Content Area -->
+            <div class="col-lg-10">
+                <!-- Header -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="mb-1" style="color: #0057a8;">
+                            <i class="fas fa-users me-2"></i>Manage Volunteers
+                        </h2>
+                        <p class="text-muted">Review, approve and manage volunteer registrations</p>
+                    </div>
+                    
+                    <button class="btn btn-saylani-green" onclick="showAddEventModal()">
+                        <i class="fas fa-plus me-2"></i>Add New Event
+                    </button>
+                </div>
+                
+                <!-- Filter Tabs -->
+                <div class="mb-4">
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="filter-btn active" onclick="filterVolunteers('all')">
+                            <i class="fas fa-list me-2"></i>All Volunteers
+                        </button>
+                        <button class="filter-btn" onclick="filterVolunteers('pending')">
+                            <i class="fas fa-clock me-2"></i>Pending
+                        </button>
+                        <button class="filter-btn" onclick="filterVolunteers('approved')">
+                            <i class="fas fa-check-circle me-2"></i>Approved
+                        </button>
+                        <button class="filter-btn" onclick="filterVolunteers('rejected')">
+                            <i class="fas fa-times-circle me-2"></i>Rejected
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Search Bar -->
+                <div class="mb-4">
+                    <div class="input-group">
+                        <span class="input-group-text" style="background-color: #f8f9fa;">
+                            <i class="fas fa-search" style="color: #66b032;"></i>
+                        </span>
+                        <input type="text" class="form-control" id="searchInput" 
+                               placeholder="Search volunteers by name, email or event..." onkeyup="searchVolunteers()">
+                    </div>
+                </div>
+                
+                <!-- Volunteers Grid -->
+                <div class="row" id="volunteersContainer">
+                    <div class="col-12 text-center py-5">
+                        <div class="spinner-border text-success" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-3 text-muted">Loading volunteers...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- View Volunteer Modal -->
+    <div class="modal fade" id="viewModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header" style="background-color: #0057a8; color: white;">
+                    <h5 class="modal-title">
+                        <i class="fas fa-user me-2"></i>Volunteer Details
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4" id="viewModalBody">
+                    <!-- Dynamic content will be inserted here -->
+                </div>
+                <div class="modal-footer" id="viewModalFooter">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Approve/Reject Modal -->
+    <div class="modal fade" id="actionModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header" style="background-color: #66b032; color: white;">
+                    <h5 class="modal-title" id="actionModalTitle">
+                        <i class="fas fa-check-circle me-2"></i>Update Volunteer Status
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="actionVolunteerId">
+                    <input type="hidden" id="actionType">
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            <i class="fas fa-calendar-alt me-2" style="color: #66b032;"></i>
+                            Event Date
+                        </label>
+                        <input type="date" class="form-control" id="eventDate">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            <i class="fas fa-clock me-2" style="color: #0057a8;"></i>
+                            Event Time
+                        </label>
+                        <input type="time" class="form-control" id="eventTime">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            <i class="fas fa-map-marker-alt me-2" style="color: #66b032;"></i>
+                            Event Location
+                        </label>
+                        <input type="text" class="form-control" id="eventLocation" 
+                               placeholder="e.g., Main Hall, Room 201">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            <i class="fas fa-comment me-2" style="color: #0057a8;"></i>
+                            Admin Remarks
+                        </label>
+                        <textarea class="form-control" id="adminRemarks" rows="3" 
+                                  placeholder="Add any remarks or instructions for the volunteer..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-success" onclick="confirmAction()" id="actionConfirmBtn">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Event Modal -->
+    <div class="modal fade" id="addEventModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header" style="background: linear-gradient(135deg, #66b032 0%, #0057a8 100%); color: white;">
+                    <h5 class="modal-title">
+                        <i class="fas fa-calendar-plus me-2"></i>Add New Event
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="eventForm">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-tag me-2" style="color: #66b032;"></i>
+                                Event Name
+                            </label>
+                            <input type="text" class="form-control" id="eventName" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-align-left me-2" style="color: #0057a8;"></i>
+                                Description
+                            </label>
+                            <textarea class="form-control" id="eventDescription" rows="3" required></textarea>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-calendar me-2" style="color: #66b032;"></i>
+                                    Date
+                                </label>
+                                <input type="date" class="form-control" id="eventDate" required>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-clock me-2" style="color: #0057a8;"></i>
+                                    Time
+                                </label>
+                                <input type="time" class="form-control" id="eventTime" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-map-marker-alt me-2" style="color: #66b032;"></i>
+                                Location
+                            </label>
+                            <input type="text" class="form-control" id="eventLocation" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-users me-2" style="color: #0057a8;"></i>
+                                Capacity
+                            </label>
+                            <input type="number" class="form-control" id="eventCapacity" min="1" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-saylani-green" onclick="saveEvent()">Save Event</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast Container -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3"></div>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Firebase -->
+    <script type="module" src="firebase-config.js"></script>
+    
+    <!-- Main App JS -->
+    <script type="module">
+        import { 
+            auth, 
+            db, 
+            onAuthStateChanged, 
+            doc, 
+            getDoc, 
+            collection, 
+            query, 
+            where, 
+            orderBy, 
+            onSnapshot, 
+            addDoc, 
+            updateDoc,
+            deleteDoc
+        } from './firebase-config.js';
+        import { showToast, logout as logoutFn, showLoader, hideLoader } from './app.js';
+        
+        // Make functions globally available
+        window.logout = logoutFn;
+        window.filterVolunteers = filterVolunteers;
+        window.searchVolunteers = searchVolunteers;
+        window.showAddEventModal = showAddEventModal;
+        
+        let currentUser = null;
+        let currentFilter = 'all';
+        let searchTerm = '';
+        let volunteersData = [];
+        let eventsData = [];
+        
+        // Initialize modals
+        const viewModal = new bootstrap.Modal(document.getElementById('viewModal'));
+        const actionModal = new bootstrap.Modal(document.getElementById('actionModal'));
+        const addEventModal = new bootstrap.Modal(document.getElementById('addEventModal'));
+        
+        // Check authentication
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            currentUser = user;
+            
+            try {
+                // Check if admin
+                const userDoc = await getDoc(doc(db, 'users', user.uid));
+                if (!userDoc.exists() || userDoc.data().role !== 'admin') {
+                    window.location.href = 'student-dashboard.html';
+                    return;
+                }
+                
+                document.getElementById('adminName').textContent = userDoc.data().name;
+                
+                // Load volunteers
+                loadVolunteers();
+                
+                // Load events
+                loadEvents();
+                
+            } catch (error) {
+                console.error('Error loading data:', error);
+                showToast('Error loading data', 'danger');
+            }
+        });
+        
+        // Load volunteers with real-time updates
+        function loadVolunteers() {
+            const q = query(
+                collection(db, 'volunteers'),
+                orderBy('createdAt', 'desc')
+            );
+            
+            onSnapshot(q, (snapshot) => {
+                volunteersData = [];
+                let pending = 0, approved = 0, rejected = 0;
+                
+                snapshot.forEach(doc => {
+                    const volunteer = { id: doc.id, ...doc.data() };
+                    volunteersData.push(volunteer);
+                    
+                    // Count stats
+                    switch(volunteer.status) {
+                        case 'pending':
+                            pending++;
+                            break;
+                        case 'approved':
+                            approved++;
+                            break;
+                        case 'rejected':
+                            rejected++;
+                            break;
+                    }
+                });
+                
+                // Update stats
+                document.getElementById('pendingCount').textContent = pending;
+                document.getElementById('approvedCount').textContent = approved;
+                document.getElementById('rejectedCount').textContent = rejected;
+                
+                // Render volunteers
+                renderVolunteers();
+            });
+        }
+        
+        // Load events
+        function loadEvents() {
+            const q = query(
+                collection(db, 'events'),
+                orderBy('date', 'asc')
+            );
+            
+            onSnapshot(q, (snapshot) => {
+                eventsData = [];
+                snapshot.forEach(doc => {
+                    eventsData.push({ id: doc.id, ...doc.data() });
+                });
+                
+                // Display upcoming events
+                const eventsList = document.getElementById('eventsList');
+                const upcoming = eventsData.filter(e => new Date(e.date) >= new Date()).slice(0, 3);
+                
+                if (upcoming.length === 0) {
+                    eventsList.innerHTML = '<p class="text-muted text-center small">No upcoming events</p>';
+                } else {
+                    eventsList.innerHTML = upcoming.map(event => `
+                        <div class="event-badge mb-2">
+                            <div class="fw-bold">${event.name}</div>
+                            <small>${event.date} | ${event.time}</small>
+                        </div>
+                    `).join('');
+                }
+            });
+        }
+        
+        // Render volunteers based on filter and search
+        function renderVolunteers() {
+            const container = document.getElementById('volunteersContainer');
+            
+            // Apply filters
+            let filtered = volunteersData;
+            
+            if (currentFilter !== 'all') {
+                filtered = filtered.filter(v => v.status === currentFilter);
+            }
+            
+            if (searchTerm) {
+                const term = searchTerm.toLowerCase();
+                filtered = filtered.filter(v => 
+                    v.name?.toLowerCase().includes(term) ||
+                    v.email?.toLowerCase().includes(term) ||
+                    v.event?.toLowerCase().includes(term) ||
+                    v.skills?.toLowerCase().includes(term)
+                );
+            }
+            
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="col-12 text-center py-5">
+                        <i class="fas fa-user-friends fa-4x mb-3" style="color: #ccc;"></i>
+                        <h5>No volunteers found</h5>
+                        <p class="text-muted">${volunteersData.length === 0 ? 
+                            'No volunteer registrations yet' : 
+                            'No volunteers match your search criteria'}</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            filtered.forEach(volunteer => {
+                const date = volunteer.createdAt ? new Date(volunteer.createdAt).toLocaleDateString() : 'N/A';
+                const statusClass = `status-${volunteer.status}`;
+                
+                // Get event details if available
+                const event = eventsData.find(e => e.name === volunteer.event);
+                
+                html += `
+                    <div class="col-md-6 mb-4">
+                        <div class="card volunteer-card ${statusClass} h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <div>
+                                        <h5 class="card-title mb-1">${volunteer.name || 'Unknown'}</h5>
+                                        <small class="text-muted">
+                                            <i class="fas fa-envelope me-1"></i> ${volunteer.email || 'N/A'}
+                                        </small>
+                                    </div>
+                                    <span class="status-badge ${getStatusClass(volunteer.status)}">
+                                        ${getStatusIcon(volunteer.status)} ${volunteer.status || 'pending'}
+                                    </span>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <div class="event-badge mb-2">
+                                        <i class="fas fa-calendar-alt me-1"></i>
+                                        <strong>Event:</strong> ${volunteer.event || 'Not specified'}
+                                    </div>
+                                    
+                                    <div class="mb-2">
+                                        <i class="fas fa-clock me-1" style="color: #66b032;"></i>
+                                        <strong>Availability:</strong> ${volunteer.availability || 'N/A'}
+                                    </div>
+                                    
+                                    ${volunteer.skills ? `
+                                        <div class="mb-2">
+                                            <i class="fas fa-code me-1" style="color: #0057a8;"></i>
+                                            <strong>Skills:</strong>
+                                            <div class="mt-1">
+                                                ${volunteer.skills.split(',').map(skill => 
+                                                    `<span class="skill-tag">${skill.trim()}</span>`
+                                                ).join('')}
+                                            </div>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                                
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar me-1"></i> Registered: ${date}
+                                    </small>
+                                    <div>
+                                        <button class="btn btn-sm btn-outline-primary me-1" onclick="viewVolunteer('${volunteer.id}')">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        ${volunteer.status === 'pending' ? `
+                                            <button class="btn btn-sm btn-outline-success me-1" onclick="showActionModal('${volunteer.id}', 'approve')">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-danger" onclick="showActionModal('${volunteer.id}', 'reject')">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        ` : ''}
+                                        ${volunteer.status === 'approved' ? `
+                                            <button class="btn btn-sm btn-outline-info" onclick="showActionModal('${volunteer.id}', 'update')">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                                
+                                ${volunteer.adminRemarks ? `
+                                    <div class="mt-3 p-2 bg-light rounded">
+                                        <small class="fw-bold text-primary">Admin Remarks:</small>
+                                        <p class="small text-muted mb-0">${volunteer.adminRemarks}</p>
+                                    </div>
+                                ` : ''}
+                                
+                                ${volunteer.eventDate ? `
+                                    <div class="mt-2 p-2" style="background-color: #e8f5e9; border-radius: 5px;">
+                                        <small class="fw-bold text-success">
+                                            <i class="fas fa-calendar-check me-1"></i>
+                                            Event: ${volunteer.eventDate} at ${volunteer.eventTime || 'TBD'}
+                                            ${volunteer.eventLocation ? `- ${volunteer.eventLocation}` : ''}
+                                        </small>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+        
+        // Filter volunteers
+        function filterVolunteers(filter) {
+            currentFilter = filter;
+            
+            // Update active button
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            renderVolunteers();
+        }
+        
+        // Search volunteers
+        function searchVolunteers() {
+            searchTerm = document.getElementById('searchInput').value;
+            renderVolunteers();
+        }
+        
+        // View volunteer details
+        window.viewVolunteer = async function(id) {
+            const volunteer = volunteersData.find(v => v.id === id);
+            if (!volunteer) return;
+            
+            const modalBody = document.getElementById('viewModalBody');
+            const modalFooter = document.getElementById('viewModalFooter');
+            const date = volunteer.createdAt ? new Date(volunteer.createdAt).toLocaleString() : 'N/A';
+            
+            // Get event details
+            const event = eventsData.find(e => e.name === volunteer.event);
+            
+            modalBody.innerHTML = `
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="fw-bold mb-2">Personal Information</h6>
+                        <div class="mb-3 p-3 bg-light rounded">
+                            <p class="mb-2"><strong>Name:</strong> ${volunteer.name || 'N/A'}</p>
+                            <p class="mb-2"><strong>Email:</strong> ${volunteer.email || 'N/A'}</p>
+                            <p class="mb-2"><strong>Phone:</strong> ${volunteer.phone || 'N/A'}</p>
+                            <p class="mb-0"><strong>Registered:</strong> ${date}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h6 class="fw-bold mb-2">Event Details</h6>
+                        <div class="mb-3 p-3 bg-light rounded">
+                            <p class="mb-2"><strong>Event:</strong> ${volunteer.event || 'N/A'}</p>
+                            <p class="mb-2"><strong>Availability:</strong> ${volunteer.availability || 'N/A'}</p>
+                            ${event ? `
+                                <p class="mb-2"><strong>Event Date:</strong> ${event.date || 'TBD'}</p>
+                                <p class="mb-2"><strong>Event Time:</strong> ${event.time || 'TBD'}</p>
+                                <p class="mb-0"><strong>Event Location:</strong> ${event.location || 'TBD'}</p>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+                
+                ${volunteer.skills ? `
+                    <div class="mb-3">
+                        <h6 class="fw-bold mb-2">Skills</h6>
+                        <div class="p-3 bg-light rounded">
+                            ${volunteer.skills.split(',').map(skill => 
+                                `<span class="skill-tag">${skill.trim()}</span>`
+                            ).join('')}
+                        </div>
+                    </div>
+                ` : ''}
+                
+                ${volunteer.motivation ? `
+                    <div class="mb-3">
+                        <h6 class="fw-bold mb-2">Motivation</h6>
+                        <div class="p-3 bg-light rounded">
+                            <p class="mb-0">${volunteer.motivation}</p>
+                        </div>
+                    </div>
+                ` : ''}
+                
+                ${volunteer.experience ? `
+                    <div class="mb-3">
+                        <h6 class="fw-bold mb-2">Previous Experience</h6>
+                        <div class="p-3 bg-light rounded">
+                            <p class="mb-0">${volunteer.experience}</p>
+                        </div>
+                    </div>
+                ` : ''}
+                
+                <div class="mb-3">
+                    <h6 class="fw-bold mb-2">Status</h6>
+                    <div class="p-3 bg-light rounded">
+                        <span class="status-badge ${getStatusClass(volunteer.status)}">
+                            ${getStatusIcon(volunteer.status)} ${volunteer.status}
+                        </span>
+                    </div>
+                </div>
+                
+                ${volunteer.adminRemarks ? `
+                    <div class="mb-3">
+                        <h6 class="fw-bold mb-2">Admin Remarks</h6>
+                        <div class="p-3 bg-light rounded">
+                            <p class="mb-0">${volunteer.adminRemarks}</p>
+                        </div>
+                    </div>
+                ` : ''}
+                
+                ${volunteer.eventDate ? `
+                    <div class="mb-3">
+                        <h6 class="fw-bold mb-2">Assigned Event Details</h6>
+                        <div class="p-3 bg-success text-white rounded">
+                            <p class="mb-2"><strong>Date:</strong> ${volunteer.eventDate}</p>
+                            <p class="mb-2"><strong>Time:</strong> ${volunteer.eventTime || 'TBD'}</p>
+                            <p class="mb-0"><strong>Location:</strong> ${volunteer.eventLocation || 'TBD'}</p>
+                        </div>
+                    </div>
+                ` : ''}
+            `;
+            
+            // Set footer buttons based on status
+            if (volunteer.status === 'pending') {
+                modalFooter.innerHTML = `
+                    <button type="button" class="btn btn-success" onclick="showActionModal('${volunteer.id}', 'approve')">
+                        <i class="fas fa-check me-2"></i>Approve
+                    </button>
+                    <button type="button" class="btn btn-danger" onclick="showActionModal('${volunteer.id}', 'reject')">
+                        <i class="fas fa-times me-2"></i>Reject
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                `;
+            } else if (volunteer.status === 'approved') {
+                modalFooter.innerHTML = `
+                    <button type="button" class="btn btn-info" onclick="showActionModal('${volunteer.id}', 'update')">
+                        <i class="fas fa-edit me-2"></i>Update Event
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                `;
+            } else {
+                modalFooter.innerHTML = `
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                `;
+            }
+            
+            viewModal.show();
+        };
+        
+        // Show action modal (approve/reject/update)
+        window.showActionModal = function(id, action) {
+            document.getElementById('actionVolunteerId').value = id;
+            document.getElementById('actionType').value = action;
+            
+            const volunteer = volunteersData.find(v => v.id === id);
+            
+            // Set modal title
+            const titles = {
+                'approve': 'Approve Volunteer',
+                'reject': 'Reject Volunteer',
+                'update': 'Update Event Details'
+            };
+            document.getElementById('actionModalTitle').innerHTML = `
+                <i class="fas ${action === 'approve' ? 'fa-check-circle' : action === 'reject' ? 'fa-times-circle' : 'fa-edit'} me-2"></i>
+                ${titles[action]}
+            `;
+            
+            // Set confirm button text
+            const confirmBtn = document.getElementById('actionConfirmBtn');
+            confirmBtn.className = action === 'approve' ? 'btn btn-success' : 
+                                   action === 'reject' ? 'btn btn-danger' : 'btn btn-info';
+            confirmBtn.innerHTML = action === 'approve' ? 'Approve' : 
+                                   action === 'reject' ? 'Reject' : 'Update';
+            
+            // Pre-fill data if updating
+            if (action === 'update' && volunteer) {
+                document.getElementById('eventDate').value = volunteer.eventDate || '';
+                document.getElementById('eventTime').value = volunteer.eventTime || '';
+                document.getElementById('eventLocation').value = volunteer.eventLocation || '';
+                document.getElementById('adminRemarks').value = volunteer.adminRemarks || '';
+            } else {
+                document.getElementById('eventDate').value = '';
+                document.getElementById('eventTime').value = '';
+                document.getElementById('eventLocation').value = '';
+                document.getElementById('adminRemarks').value = '';
+            }
+            
+            actionModal.show();
+        };
+        
+        // Confirm action (approve/reject/update)
+        window.confirmAction = async function() {
+            const id = document.getElementById('actionVolunteerId').value;
+            const action = document.getElementById('actionType').value;
+            const eventDate = document.getElementById('eventDate').value;
+            const eventTime = document.getElementById('eventTime').value;
+            const eventLocation = document.getElementById('eventLocation').value;
+            const adminRemarks = document.getElementById('adminRemarks').value;
+            
+            showLoader();
+            
+            try {
+                const updateData = {
+                    status: action === 'approve' ? 'approved' : 
+                            action === 'reject' ? 'rejected' : 'approved',
+                    updatedAt: new Date().toISOString(),
+                    adminRemarks: adminRemarks
+                };
+                
+                if (action === 'approve' || action === 'update') {
+                    if (eventDate) updateData.eventDate = eventDate;
+                    if (eventTime) updateData.eventTime = eventTime;
+                    if (eventLocation) updateData.eventLocation = eventLocation;
+                }
+                
+                await updateDoc(doc(db, 'volunteers', id), updateData);
+                
+                showToast(`Volunteer ${action === 'approve' ? 'approved' : action === 'reject' ? 'rejected' : 'updated'} successfully!`);
+                actionModal.hide();
+                
+            } catch (error) {
+                console.error('Error updating volunteer:', error);
+                showToast('Error updating volunteer: ' + error.message, 'danger');
+            } finally {
+                hideLoader();
+            }
+        };
+        
+        // Show add event modal
+        function showAddEventModal() {
+            document.getElementById('eventForm').reset();
+            addEventModal.show();
+        }
+        
+        // Save new event
+        window.saveEvent = async function() {
+            const name = document.getElementById('eventName').value;
+            const description = document.getElementById('eventDescription').value;
+            const date = document.getElementById('eventDate').value;
+            const time = document.getElementById('eventTime').value;
+            const location = document.getElementById('eventLocation').value;
+            const capacity = document.getElementById('eventCapacity').value;
+            
+            if (!name || !description || !date || !time || !location || !capacity) {
+                showToast('Please fill all fields', 'warning');
+                return;
+            }
+            
+            showLoader();
+            
+            try {
+                await addDoc(collection(db, 'events'), {
+                    name,
+                    description,
+                    date,
+                    time,
+                    location,
+                    capacity: parseInt(capacity),
+                    registeredCount: 0,
+                    status: 'upcoming',
+                    createdAt: new Date().toISOString()
+                });
+                
+                showToast('Event added successfully!');
+                addEventModal.hide();
+                
+            } catch (error) {
+                console.error('Error adding event:', error);
+                showToast('Error adding event: ' + error.message, 'danger');
+            } finally {
+                hideLoader();
+            }
+        };
+        
+        // Helper functions
+        function getStatusClass(status) {
+            switch(status) {
+                case 'pending':
+                    return 'bg-warning text-dark';
+                case 'approved':
+                    return 'bg-success text-white';
+                case 'rejected':
+                    return 'bg-danger text-white';
+                default:
+                    return 'bg-secondary text-white';
+            }
+        }
+        
+        function getStatusIcon(status) {
+            switch(status) {
+                case 'pending':
+                    return '⏳';
+                case 'approved':
+                    return '✅';
+                case 'rejected':
+                    return '❌';
+                default:
+                    return '📌';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Saylani Mass IT Hub</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark" style="background-color: #0057a8;">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand d-flex align-items-center" href="admin-dashboard.html">
+                <img src="saylani-logo.png" alt="Saylani" height="40" class="me-2">
+                <span class="fw-bold">Saylani Mass IT Hub - Admin</span>
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="admin-dashboard.html">
+                            <i class="fas fa-home me-1"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="admin-lost-found.html">
+                            <i class="fas fa-search me-1"></i> Lost & Found
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="admin-complaints.html">
+                            <i class="fas fa-exclamation-triangle me-1"></i> Complaints
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="admin-volunteers.html">
+                            <i class="fas fa-users me-1"></i> Volunteers
+                        </a>
+                    </li>
+                </ul>
+                
+                <div class="d-flex align-items-center ms-lg-3 mt-3 mt-lg-0">
+                    <div class="dropdown">
+                        <button class="btn btn-light dropdown-toggle" type="button" id="userDropdown" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle me-2"></i>
+                            <span id="adminName">Loading...</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#" onclick="logout()">
+                                <i class="fas fa-sign-out-alt me-2"></i> Logout
+                            </a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container-fluid py-4">
+        <div class="row" id="dashboardContent" style="display: none;">
+            <!-- Sidebar -->
+            <div class="col-lg-2 mb-4 mb-lg-0">
+                <div class="card">
+                    <div class="card-body p-0">
+                        <div class="list-group list-group-flush">
+                            <a href="admin-dashboard.html" class="list-group-item list-group-item-action active" style="background-color: #66b032; border-color: #66b032; color: white;">
+                                <i class="fas fa-home me-2"></i> Dashboard
+                            </a>
+                            <a href="admin-lost-found.html" class="list-group-item list-group-item-action">
+                                <i class="fas fa-search me-2" style="color: #66b032;"></i> Lost & Found
+                            </a>
+                            <a href="admin-complaints.html" class="list-group-item list-group-item-action">
+                                <i class="fas fa-exclamation-triangle me-2" style="color: #66b032;"></i> Complaints
+                            </a>
+                            <a href="admin-volunteers.html" class="list-group-item list-group-item-action">
+                                <i class="fas fa-users me-2" style="color: #66b032;"></i> Volunteers
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Main Content Area -->
+            <div class="col-lg-10">
+                <!-- Welcome Banner -->
+                <div class="bg-gradient text-white p-4 rounded-3 mb-4" style="background: linear-gradient(135deg, #0057a8 0%, #66b032 100%);">
+                    <h2 id="welcomeMessage">Welcome back, Admin!</h2>
+                    <p class="mb-0">Manage all platform activities from one place</p>
+                </div>
+                
+                <!-- Stats Cards -->
+                <div class="row mb-4">
+                    <div class="col-md-3 mb-3">
+                        <div class="card text-center h-100">
+                            <div class="card-body">
+                                <i class="fas fa-users fa-3x mb-3" style="color: #66b032;"></i>
+                                <h3 id="totalStudents">0</h3>
+                                <p class="text-muted">Total Students</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-3 mb-3">
+                        <div class="card text-center h-100">
+                            <div class="card-body">
+                                <i class="fas fa-search fa-3x mb-3" style="color: #0057a8;"></i>
+                                <h3 id="totalLostFound">0</h3>
+                                <p class="text-muted">Lost & Found</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-3 mb-3">
+                        <div class="card text-center h-100">
+                            <div class="card-body">
+                                <i class="fas fa-exclamation-triangle fa-3x mb-3" style="color: #66b032;"></i>
+                                <h3 id="totalComplaints">0</h3>
+                                <p class="text-muted">Complaints</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-3 mb-3">
+                        <div class="card text-center h-100">
+                            <div class="card-body">
+                                <i class="fas fa-hands-helping fa-3x mb-3" style="color: #0057a8;"></i>
+                                <h3 id="totalVolunteers">0</h3>
+                                <p class="text-muted">Volunteers</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Pending Items -->
+                <div class="row mb-4">
+                    <div class="col-md-4 mb-3">
+                        <div class="card border-warning">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="text-warning">Pending Complaints</h6>
+                                        <h3 id="pendingComplaints">0</h3>
+                                    </div>
+                                    <i class="fas fa-clock fa-3x text-warning"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4 mb-3">
+                        <div class="card border-warning">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="text-warning">Pending Volunteers</h6>
+                                        <h3 id="pendingVolunteers">0</h3>
+                                    </div>
+                                    <i class="fas fa-user-clock fa-3x text-warning"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4 mb-3">
+                        <div class="card border-warning">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="text-warning">Pending Lost Items</h6>
+                                        <h3 id="pendingLost">0</h3>
+                                    </div>
+                                    <i class="fas fa-search fa-3x text-warning"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <a href="admin-lost-found.html" class="text-decoration-none">
+                            <div class="card text-center p-4 h-100">
+                                <i class="fas fa-search fa-3x mb-3" style="color: #66b032;"></i>
+                                <h5>Manage Lost & Found</h5>
+                                <p class="text-muted small">Review and update lost/found items</p>
+                            </div>
+                        </a>
+                    </div>
+                    
+                    <div class="col-md-4 mb-3">
+                        <a href="admin-complaints.html" class="text-decoration-none">
+                            <div class="card text-center p-4 h-100">
+                                <i class="fas fa-exclamation-triangle fa-3x mb-3" style="color: #0057a8;"></i>
+                                <h5>Manage Complaints</h5>
+                                <p class="text-muted small">Approve/reject and update complaints</p>
+                            </div>
+                        </a>
+                    </div>
+                    
+                    <div class="col-md-4 mb-3">
+                        <a href="admin-volunteers.html" class="text-decoration-none">
+                            <div class="card text-center p-4 h-100">
+                                <i class="fas fa-users fa-3x mb-3" style="color: #66b032;"></i>
+                                <h5>Manage Volunteers</h5>
+                                <p class="text-muted small">Approve volunteers and assign events</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Loading State -->
+        <div id="loadingState" class="text-center py-5">
+            <div class="loader"></div>
+            <h4 class="mt-4 text-muted">Loading admin dashboard...</h4>
+        </div>
+    </div>
+    
+    <!-- Toast Container -->
+    <div class="toast-container position-fixed top-0 end-0 p-3" id="toastContainer"></div>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Firebase -->
+    <script type="module" src="firebase-config.js"></script>
+    
+    <!-- Auth Check -->
+    <script type="module">
+        import { 
+            auth, 
+            db,
+            onAuthStateChanged,
+            doc,
+            getDoc,
+            collection,
+            getDocs
+        } from './firebase-config.js';
+        import { showToast, logout } from './auth.js';
+        
+        // Make logout available globally
+        window.logout = logout;
+        
+        // Check authentication
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                // Not logged in, redirect to login page
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            try {
+                // Get user data
+                const userDoc = await getDoc(doc(db, 'users', user.uid));
+                
+                if (userDoc.exists()) {
+                    const userData = userDoc.data();
+                    
+                    // Check if user is admin
+                    if (userData.role !== 'admin') {
+                        window.location.href = 'student-dashboard.html';
+                        return;
+                    }
+                    
+                    // Update UI with user data
+                    document.getElementById('adminName').textContent = userData.name;
+                    document.getElementById('welcomeMessage').textContent = `Welcome back, ${userData.name}! 👋`;
+                    
+                    // Load dashboard data
+                    await loadDashboardData();
+                    
+                    // Show dashboard content
+                    document.getElementById('dashboardContent').style.display = 'flex';
+                    document.getElementById('loadingState').style.display = 'none';
+                    
+                } else {
+                    showToast('User data not found. Please login again.', 'danger');
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 2000);
+                }
+                
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+                showToast('Error loading dashboard data', 'danger');
+            }
+        });
+        
+        // Load dashboard data
+        async function loadDashboardData() {
+            try {
+                // Get students count
+                const usersSnap = await getDocs(collection(db, 'users'));
+                const students = usersSnap.docs.filter(doc => doc.data().role === 'student');
+                document.getElementById('totalStudents').textContent = students.length;
+                
+                // Get lost & found count
+                const lfSnap = await getDocs(collection(db, 'lost_found'));
+                document.getElementById('totalLostFound').textContent = lfSnap.size;
+                document.getElementById('pendingLost').textContent = lfSnap.docs.filter(doc => doc.data().status === 'pending').length;
+                
+                // Get complaints count
+                const compSnap = await getDocs(collection(db, 'complaints'));
+                document.getElementById('totalComplaints').textContent = compSnap.size;
+                document.getElementById('pendingComplaints').textContent = compSnap.docs.filter(doc => doc.data().status === 'pending' || doc.data().status === 'submitted').length;
+                
+                // Get volunteers count
+                const volSnap = await getDocs(collection(db, 'volunteers'));
+                document.getElementById('totalVolunteers').textContent = volSnap.size;
+                document.getElementById('pendingVolunteers').textContent = volSnap.docs.filter(doc => doc.data().status === 'pending').length;
+                
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+    </script>
+</body>
+</html>

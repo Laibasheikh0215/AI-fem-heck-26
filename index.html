@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Saylani Mass IT Hub - Signup & Login</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css" />
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .auth-card {
+            border: none;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .auth-header {
+            background: linear-gradient(135deg, #66b032 0%, #0057a8 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .auth-header img {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 15px;
+            border-radius: 50%;
+            background: white;
+            padding: 10px;
+        }
+
+        .auth-body {
+            padding: 40px;
+            background: white;
+        }
+
+        .form-control,
+        .form-select {
+            height: 45px;
+            border-radius: 10px;
+            border: 1px solid #e0e0e0;
+            padding: 10px 15px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #66b032;
+            box-shadow: 0 0 0 0.2rem rgba(102, 176, 50, 0.25);
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 13px;
+        }
+
+        .btn-auth {
+            height: 45px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s;
+            background: linear-gradient(135deg, #66b032 0%, #0057a8 100%);
+            color: white;
+            border: none;
+        }
+
+        .btn-auth:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 87, 168, 0.3);
+            color: white;
+        }
+
+        .btn-auth:disabled {
+            opacity: 0.7;
+            transform: none;
+        }
+
+        .nav-pills .nav-link {
+            border-radius: 30px;
+            padding: 10px 30px;
+            margin: 0 5px;
+            color: #666;
+            font-weight: 500;
+            border: 1px solid #e0e0e0;
+        }
+
+        .nav-pills .nav-link.active {
+            background: linear-gradient(135deg, #66b032 0%, #0057a8 100%);
+            color: white;
+            border: none;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #999;
+            z-index: 10;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #66b032;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .toast-container {
+            z-index: 9999;
+        }
+
+        .toast {
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .invalid-feedback {
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .form-text {
+            font-size: 11px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .password-strength {
+            height: 5px;
+            border-radius: 5px;
+            margin-top: 5px;
+            transition: all 0.3s;
+        }
+
+        .strength-weak {
+            background: #dc3545;
+            width: 33%;
+        }
+
+        .strength-medium {
+            background: #ffc107;
+            width: 66%;
+        }
+
+        .strength-strong {
+            background: #28a745;
+            width: 100%;
+        }
+
+        @media (max-width: 768px) {
+            .auth-body {
+                padding: 20px;
+            }
+
+            .nav-pills .nav-link {
+                padding: 8px 15px;
+                font-size: 14px;
+            }
+
+            .auth-header {
+                padding: 20px;
+            }
+
+            .auth-header img {
+                width: 60px;
+                height: 60px;
+            }
+
+            .auth-header h2 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Main Container -->
+    <div class="container min-vh-100 d-flex align-items-center justify-content-center py-4">
+        <div class="col-md-10 col-lg-8 col-xl-6">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <img src="saylani-logo.png" alt="Saylani Logo" />
+                    <h2 class="mb-1">Saylani Mass IT Hub</h2>
+                    <p class="mb-0 opacity-75">Student Portal - Register & Login</p>
+                </div>
+
+                <div class="auth-body">
+                    <!-- Auth Tabs -->
+                    <ul class="nav nav-pills nav-justified mb-4" id="authTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="login-tab" data-bs-toggle="pill" data-bs-target="#login" type="button" role="tab">
+                                <i class="fas fa-sign-in-alt me-2"></i>Login
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="signup-tab" data-bs-toggle="pill" data-bs-target="#signup" type="button" role="tab">
+                                <i class="fas fa-user-plus me-2"></i>Register
+                            </button>
+                        </li>
+                    </ul>
+
+                    <!-- Tab Content -->
+                    <div class="tab-content" id="authTabsContent">
+                        <!-- Login Form -->
+                        <div class="tab-pane fade" id="login" role="tabpanel">
+                            <!-- ✅ FIXED: Added window.handleLogin -->
+                            <form id="loginForm" onsubmit="window.handleLogin(event)">
+                                <div class="mb-3">
+                                    <label class="form-label">
+                                        <i class="fas fa-envelope me-2" style="color: #66b032"></i>
+                                        Email Address
+                                    </label>
+                                    <input type="email" class="form-control" id="loginEmail" placeholder="Enter your email" required />
+                                </div>
+
+                                <div class="mb-4">
+                                    <label class="form-label">
+                                        <i class="fas fa-lock me-2" style="color: #0057a8"></i>
+                                        Password
+                                    </label>
+                                    <div class="input-group">
+                                        <input type="password" class="form-control" id="loginPassword" placeholder="Enter your password" required />
+                                        <span class="password-toggle" onclick="window.togglePassword('loginPassword')">
+                                            <i class="fas fa-eye"></i>
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-auth w-100 mb-3" id="loginBtn">
+                                    <span class="btn-text"><i class="fas fa-sign-in-alt me-2"></i>Login</span>
+                                    <span class="spinner-border spinner-border-sm me-2" style="display: none"></span>
+                                </button>
+
+                                <div class="text-center">
+                                    <a href="#" onclick="window.showForgotPassword()" class="text-decoration-none" style="color: #0057a8">
+                                        <i class="fas fa-key me-1"></i>Forgot Password?
+                                    </a>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Signup Form -->
+                        <div class="tab-pane fade show active" id="signup" role="tabpanel">
+                            <!-- ✅ FIXED: Added window.handleSignup -->
+                            <form id="signupForm" onsubmit="window.handleSignup(event)">
+                                <!-- Personal Information -->
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">
+                                            <i class="fas fa-user me-2" style="color: #66b032"></i>
+                                            Full Name *
+                                        </label>
+                                        <input type="text" class="form-control" id="signupName" placeholder="Enter your full name" required />
+                                        <div class="invalid-feedback">Name is required</div>
+                                    </div>
+
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">
+                                            <i class="fas fa-envelope me-2" style="color: #0057a8"></i>
+                                            Email Address *
+                                        </label>
+                                        <input type="email" class="form-control" id="signupEmail" placeholder="Enter your email" required />
+                                        <div class="invalid-feedback">Valid email is required</div>
+                                    </div>
+                                </div>
+
+                                <!-- Password Fields -->
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">
+                                            <i class="fas fa-lock me-2" style="color: #66b032"></i>
+                                            Password *
+                                        </label>
+                                        <div class="input-group">
+                                            <input type="password" class="form-control" id="signupPassword" placeholder="Create password (min 6 chars)" onkeyup="window.checkPasswordStrength()" required />
+                                            <span class="password-toggle" onclick="window.togglePassword('signupPassword')">
+                                                <i class="fas fa-eye"></i>
+                                            </span>
+                                        </div>
+                                        <div class="password-strength" id="passwordStrength"></div>
+                                        <small class="form-text">Minimum 6 characters</small>
+                                    </div>
+
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">
+                                            <i class="fas fa-lock me-2" style="color: #0057a8"></i>
+                                            Confirm Password *
+                                        </label>
+                                        <div class="input-group">
+                                            <input type="password" class="form-control" id="signupConfirmPassword" placeholder="Confirm password" required />
+                                            <span class="password-toggle" onclick="window.togglePassword('signupConfirmPassword')">
+                                                <i class="fas fa-eye"></i>
+                                            </span>
+                                        </div>
+                                        <small class="form-text" id="passwordMatchMsg"></small>
+                                    </div>
+                                </div>
+
+                                <!-- Contact Information -->
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">
+                                            <i class="fas fa-phone me-2" style="color: #66b032"></i>
+                                            Phone Number *
+                                        </label>
+                                        <input type="tel" class="form-control" id="signupPhone" placeholder="03XXXXXXXXX" pattern="[0-9]{11}" required />
+                                        <small class="form-text">11-digit number (e.g., 03123456789)</small>
+                                    </div>
+
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">
+                                            <i class="fas fa-id-card me-2" style="color: #0057a8"></i>
+                                            Roll Number *
+                                        </label>
+                                        <input type="text" class="form-control" id="signupRollNo" placeholder="Enter roll number" required />
+                                    </div>
+                                </div>
+
+                                <!-- Course Selection -->
+                                <div class="mb-4">
+                                    <label class="form-label">
+                                        <i class="fas fa-graduation-cap me-2" style="color: #66b032"></i>
+                                        Select Course *
+                                    </label>
+                                    <select class="form-select" id="signupCourse" required>
+                                        <option value="">Choose your course</option>
+                                        <option value="Web Development">🌐 Web Development</option>
+                                        <option value="Mobile App Development">📱 Mobile App Development</option>
+                                        <option value="AI & Data Science">🤖 AI & Data Science</option>
+                                        <option value="Graphic Designing">🎨 Graphic Designing</option>
+                                        <option value="Cyber Security">🛡️ Cyber Security</option>
+                                        <option value="Cloud Computing">☁️ Cloud Computing</option>
+                                        <option value="Digital Marketing">📈 Digital Marketing</option>
+                                    </select>
+                                </div>
+
+                                <!-- Terms and Conditions -->
+                                <div class="mb-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="termsCheck" required />
+                                        <label class="form-check-label" for="termsCheck">
+                                            I agree to the
+                                            <a href="#" style="color: #66b032">Terms of Service</a>
+                                            and
+                                            <a href="#" style="color: #0057a8">Privacy Policy</a>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- Submit Button -->
+                                <button type="submit" class="btn btn-auth w-100" id="signupBtn">
+                                    <span class="btn-text"><i class="fas fa-user-plus me-2"></i>Create Account</span>
+                                    <span class="spinner-border spinner-border-sm me-2" style="display: none"></span>
+                                </button>
+
+                                <!-- Login Link -->
+                                <div class="text-center mt-3">
+                                    <p class="mb-0 text-muted">
+                                        Already have an account?
+                                        <a href="#" onclick="window.switchToLogin()" style="color: #0057a8; text-decoration: none">
+                                            Login here
+                                        </a>
+                                    </p>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container for Notifications -->
+    <div class="toast-container position-fixed top-0 end-0 p-3" id="toastContainer"></div>
+
+    <!-- ✅ IMPORTANT: Script loading order - Pehle Firebase, phir Auth.js, phir Bootstrap -->
+    <!-- Firebase (module) -->
+    <script type="module" src="firebase-config.js"></script>
+    
+    <!-- Auth.js (module) - Yeh functions define karega -->
+    <script type="module" src="auth.js"></script>
+    
+    <!-- Bootstrap JS - Last mein load karo -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- ✅ Emergency Fallback - Agar kuch bhi fail ho to -->
+    <script>
+        // Emergency fallback - yeh ensure karega ke functions available hain
+        window.handleSignup = window.handleSignup || function(event) {
+            event.preventDefault();
+            alert('Auth.js is loading... Please wait a moment and try again. If this persists, refresh the page.');
+            console.log('Fallback signup handler called');
+        };
+        
+        window.handleLogin = window.handleLogin || function(event) {
+            event.preventDefault();
+            alert('Auth.js is loading... Please wait a moment and try again. If this persists, refresh the page.');
+            console.log('Fallback login handler called');
+        };
+        
+        window.togglePassword = window.togglePassword || function(inputId) {
+            const input = document.getElementById(inputId);
+            if (input) {
+                if (input.type === 'password') {
+                    input.type = 'text';
+                } else {
+                    input.type = 'password';
+                }
+            }
+        };
+        
+        window.checkPasswordStrength = window.checkPasswordStrength || function() {
+            console.log('Password strength checker loading...');
+        };
+        
+        window.showForgotPassword = window.showForgotPassword || function() {
+            alert('Forgot password feature coming soon!');
+        };
+        
+        window.switchToLogin = window.switchToLogin || function() {
+            document.getElementById('login-tab')?.click();
+        };
+        
+        console.log('✅ Emergency handlers loaded - Functions are ready!');
+    </script>
+</body>
+</html>

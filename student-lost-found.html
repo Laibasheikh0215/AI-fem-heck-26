@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lost & Found - Saylani Mass IT Hub</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-saylani-blue">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand d-flex align-items-center" href="student-dashboard.html">
+                <img src="saylani-logo.png" alt="Saylani" height="40" class="me-2">
+                <span>Student Portal</span>
+            </a>
+            
+            <div class="ms-auto d-flex align-items-center">
+                <span class="text-white me-3" id="userName">Loading...</span>
+                <button class="btn btn-outline-light btn-sm" onclick="logout()">
+                    <i class="fas fa-sign-out-alt me-2"></i>Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-lg-2 p-0">
+                <div class="sidebar">
+                    <div class="nav flex-column">
+                        <a href="student-dashboard.html" class="nav-link">
+                            <i class="fas fa-home me-3"></i>Dashboard
+                        </a>
+                        <a href="student-lost-found.html" class="nav-link active">
+                            <i class="fas fa-search me-3"></i>Lost & Found
+                        </a>
+                        <a href="student-complaints.html" class="nav-link">
+                            <i class="fas fa-exclamation-triangle me-3"></i>Complaints
+                        </a>
+                        <a href="student-volunteer.html" class="nav-link">
+                            <i class="fas fa-hands-helping me-3"></i>Volunteer
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Main Content Area -->
+            <div class="col-lg-10 p-4">
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="text-saylani-blue">Lost & Found</h2>
+                        <p class="text-muted">Manage your lost and found items</p>
+                    </div>
+                    <button class="btn btn-saylani-green" onclick="showAddModal()">
+                        <i class="fas fa-plus me-2"></i>Post New Item
+                    </button>
+                </div>
+                
+                <!-- Items Grid -->
+                <div class="row" id="itemsContainer">
+                    <div class="col-12 text-center py-5">
+                        <div class="loader mx-auto"></div>
+                        <p class="mt-3">Loading items...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add/Edit Modal -->
+    <div class="modal fade" id="itemModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-saylani-green text-white">
+                    <h5 class="modal-title" id="modalTitle">Post New Item</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="itemForm">
+                        <input type="hidden" id="itemId">
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Item Type</label>
+                                <select class="form-select" id="itemType" required>
+                                    <option value="lost">Lost Item</option>
+                                    <option value="found">Found Item</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Category</label>
+                                <select class="form-select" id="itemCategory" required>
+                                    <option value="">Select Category</option>
+                                    <option value="electronics">Electronics</option>
+                                    <option value="documents">Documents</option>
+                                    <option value="accessories">Accessories</option>
+                                    <option value="clothing">Clothing</option>
+                                    <option value="books">Books</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Title</label>
+                            <input type="text" class="form-control" id="itemTitle" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" id="itemDescription" rows="3" required></textarea>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Location</label>
+                                <input type="text" class="form-control" id="itemLocation" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Contact Info</label>
+                                <input type="text" class="form-control" id="itemContact" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Image (Optional)</label>
+                            <input type="file" class="form-control" id="itemImage" accept="image/*">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-saylani-green" onclick="saveItem()">Save Item</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast Container -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3"></div>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Firebase -->
+    <script type="module" src="firebase-config.js"></script>
+    
+    <!-- Page JS -->
+    <script type="module">
+        import { auth, db, storage, onAuthStateChanged, doc, getDoc, collection, query, where, onSnapshot, addDoc, updateDoc, deleteDoc, ref, uploadBytes, getDownloadURL } from './firebase-config.js';
+        import { showToast, logout as logoutFn, showLoader, hideLoader } from './app.js';
+        
+        window.logout = logoutFn;
+        
+        let currentUser = null;
+        let modalInstance = null;
+        
+        // Initialize modal
+        document.addEventListener('DOMContentLoaded', () => {
+            modalInstance = new bootstrap.Modal(document.getElementById('itemModal'));
+        });
+        
+        // Check auth
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            currentUser = user;
+            
+            // Get user name
+            const userDoc = await getDoc(doc(db, 'users', user.uid));
+            if (userDoc.exists()) {
+                document.getElementById('userName').textContent = userDoc.data().name;
+            }
+            
+            // Load items
+            loadItems(user.uid);
+        });
+        
+        // Load items with real-time updates
+        function loadItems(userId) {
+            const q = query(
+                collection(db, 'lost_found'),
+                where('userId', '==', userId),
+                orderBy('createdAt', 'desc')
+            );
+            
+            onSnapshot(q, (snapshot) => {
+                const container = document.getElementById('itemsContainer');
+                
+                if (snapshot.empty) {
+                    container.innerHTML = `
+                        <div class="col-12 text-center py-5">
+                            <i class="fas fa-box-open fa-4x mb-3" style="color: #ccc;"></i>
+                            <h5>No items found</h5>
+                            <p class="text-muted">Click the button above to post your first item</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                let html = '';
+                snapshot.forEach(doc => {
+                    const item = { id: doc.id, ...doc.data() };
+                    html += `
+                        <div class="col-md-4 mb-4">
+                            <div class="card h-100">
+                                ${item.imageUrl ? `
+                                    <img src="${item.imageUrl}" class="card-img-top" alt="${item.title}" style="height: 200px; object-fit: cover;">
+                                ` : `
+                                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                        <i class="fas fa-image fa-3x" style="color: #ccc;"></i>
+                                    </div>
+                                `}
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span class="badge ${item.type === 'lost' ? 'bg-danger' : 'bg-success'}">
+                                            ${item.type.toUpperCase()}
+                                        </span>
+                                        <span class="badge ${getStatusClass(item.status)}">${item.status}</span>
+                                    </div>
+                                    <h5 class="card-title">${item.title}</h5>
+                                    <p class="card-text text-muted small">${item.description}</p>
+                                    <div class="text-muted small mb-2">
+                                        <i class="fas fa-map-marker-alt me-1"></i> ${item.location}
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <small class="text-muted">${new Date(item.createdAt).toLocaleDateString()}</small>
+                                        <div>
+                                            <button class="btn btn-sm btn-outline-primary me-1" onclick="editItem('${item.id}')">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-danger" onclick="deleteItem('${item.id}')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                container.innerHTML = html;
+            });
+        }
+        
+        function getStatusClass(status) {
+            switch(status) {
+                case 'pending': return 'bg-warning';
+                case 'found': return 'bg-success';
+                case 'unfound': return 'bg-danger';
+                default: return 'bg-secondary';
+            }
+        }
+        
+        // Show add modal
+        window.showAddModal = function() {
+            document.getElementById('modalTitle').textContent = 'Post New Item';
+            document.getElementById('itemForm').reset();
+            document.getElementById('itemId').value = '';
+            modalInstance.show();
+        };
+        
+        // Edit item
+        window.editItem = async function(id) {
+            try {
+                const docRef = doc(db, 'lost_found', id);
+                const docSnap = await getDoc(docRef);
+                
+                if (docSnap.exists()) {
+                    const item = docSnap.data();
+                    document.getElementById('modalTitle').textContent = 'Edit Item';
+                    document.getElementById('itemId').value = id;
+                    document.getElementById('itemType').value = item.type;
+                    document.getElementById('itemCategory').value = item.category;
+                    document.getElementById('itemTitle').value = item.title;
+                    document.getElementById('itemDescription').value = item.description;
+                    document.getElementById('itemLocation').value = item.location;
+                    document.getElementById('itemContact').value = item.contactInfo;
+                    
+                    modalInstance.show();
+                }
+            } catch (error) {
+                showToast('Error loading item', 'danger');
+            }
+        };
+        
+        // Save item
+        window.saveItem = async function() {
+            const id = document.getElementById('itemId').value;
+            const type = document.getElementById('itemType').value;
+            const category = document.getElementById('itemCategory').value;
+            const title = document.getElementById('itemTitle').value;
+            const description = document.getElementById('itemDescription').value;
+            const location = document.getElementById('itemLocation').value;
+            const contact = document.getElementById('itemContact').value;
+            const imageFile = document.getElementById('itemImage').files[0];
+            
+            if (!title || !description || !location || !contact) {
+                showToast('Please fill all fields', 'warning');
+                return;
+            }
+            
+            showLoader();
+            
+            try {
+                let imageUrl = '';
+                
+                if (imageFile) {
+                    const imageRef = ref(storage, `lost-found/${currentUser.uid}/${Date.now()}_${imageFile.name}`);
+                    await uploadBytes(imageRef, imageFile);
+                    imageUrl = await getDownloadURL(imageRef);
+                }
+                
+                const itemData = {
+                    type,
+                    category,
+                    title,
+                    description,
+                    location,
+                    contactInfo: contact,
+                    userId: currentUser.uid,
+                    status: 'pending',
+                    createdAt: new Date().toISOString()
+                };
+                
+                if (imageUrl) {
+                    itemData.imageUrl = imageUrl;
+                }
+                
+                if (id) {
+                    await updateDoc(doc(db, 'lost_found', id), itemData);
+                    showToast('Item updated successfully');
+                } else {
+                    await addDoc(collection(db, 'lost_found'), itemData);
+                    showToast('Item posted successfully');
+                }
+                
+                modalInstance.hide();
+            } catch (error) {
+                showToast(error.message, 'danger');
+            } finally {
+                hideLoader();
+            }
+        };
+        
+        // Delete item
+        window.deleteItem = async function(id) {
+            if (!confirm('Are you sure you want to delete this item?')) return;
+            
+            showLoader();
+            
+            try {
+                await deleteDoc(doc(db, 'lost_found', id));
+                showToast('Item deleted successfully');
+            } catch (error) {
+                showToast(error.message, 'danger');
+            } finally {
+                hideLoader();
+            }
+        };
+    </script>
+</body>
+</html>
